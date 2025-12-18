@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: community-hub
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: community-hub
+  template:
+    metadata:
+      labels:
+        app: community-hub
+    spec:
+      containers:
+      - name: community-hub
+        image: community-hub:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: DB_HOST
+          value: "postgres-service"
+        - name: DB_PORT
+          value: "5432"
+        # Add other env vars
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: community-hub-service
+spec:
+  selector:
+    app: community-hub
+  ports:
+    - protocol: TCP
+      port: 3000
+      targetPort: 3000
+  type: LoadBalancer
